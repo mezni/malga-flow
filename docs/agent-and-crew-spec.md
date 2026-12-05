@@ -46,12 +46,11 @@ An ai.crew node coordinates multiple specialist agents across ordered tasks unde
 
 | Field | Type | Required v1 (1.0) / Status | Description |
 |---|---|---|---|
-| `process` | string | Yes v1 (1.0) | `"sequential"` (v1 default and only supported mode in spec_version: "1.0"); "hierarchical" and "parallel" are defined for post-v1 (roadmap.md Section 7, v1.2). |
+| `process` | string | Yes v1 (1.0) | `"sequential"` (v1 default and only supported mode in spec_version: "1.0"). |
 | `agents` | array | Yes v1 (P0) | List of agent definitions (id, role, goal, backstory, model, fallback_model, max_tokens_per_call, allowed_tools). |
 | `tasks` | array | Yes v1 (P0) | Ordered list of tasks (id, agent_id, description, context_from_tasks, expected_output_schema). |
 | `max_steps` | integer | Yes v1 (P0) | Shared maximum total steps across all agents and tasks in the crew (>= 1). |
 | `max_cost_usd` | number | Yes v1 (P0) | Shared hard spend ceiling across the entire crew execution (> 0). |
-| `on_task_error` | string | Yes v1 (default "fail_crew") | "fail_crew" (default in v1) or "route_error_handler". |
 
 ### Crew Process Modes
 

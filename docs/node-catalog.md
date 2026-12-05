@@ -146,7 +146,7 @@ Action nodes interact with external APIs, databases, messaging services, knowled
 | **Purpose** | Invokes another workflow (trigger: null) synchronously, sharing budgets and enforcing depth limits (US-B11). |
 | **Inputs** | { workflow_id, version, input }. |
 | **Output Port (out)** | { run_id, status, output }. |
-| **Config Highlights** | inherit_budget (true), max_depth (default 3). |
+| **Config Highlights** | inherit_budget (true), max_subworkflow_depth (default 3). |
 | **Side Effects & Failure Modes** | **write** (inherits downstream node side effects). Failures: cycle detected at save, max nesting depth exceeded, child run failed or timed out. |
 
 ### action.code_sandbox
@@ -279,7 +279,7 @@ All AI nodes route through the LLM Gateway (adr/001 architecture), enforce max_t
 | **Purpose** | Executes a sequential pipeline of specialist agents and ordered tasks under a shared step and cost cap (US-B15). |
 | **Inputs** | { input, context }. |
 | **Output Port (out)** | { final_output, task_outputs, steps_used, usage }. |
-| **Config Highlights** | process: "sequential", agents, tasks, max_steps, max_cost_usd, on_task_error. |
+| **Config Highlights** | process: "sequential", agents, tasks, max_steps, max_cost_usd. |
 | **Side Effects & Failure Modes** | **write** if any agent tool is write. Failures: BUDGET_EXCEEDED, task schema validation failure, PROVIDER_ERROR (hierarchical/parallel processes rejected in 1.0). |
 
 ---
