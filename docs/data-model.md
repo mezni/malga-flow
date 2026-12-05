@@ -1,0 +1,3 @@
+Status: Draft v0.1 | Based on: `product.md` v0.2, `user-stories.md` v0.2, `roadmap.md` v0.1, `glossary.md` v0.1, `adr/001–adr/004`, `workflow-spec.md` v0.1, `node-spec.md` v0.1, `execution-model.md` v0.1 | Owner: [TBD] | Last reviewed: 2026-12-04
+
+data-model.md defines the canonical PostgreSQL schema, entity relationships, multi-tenant partitioning/isolation rules (tenant_id + Row-Level Security from day one per adr/002), indexing strategy, and data retention/lifecycle policy for malga-flow before writing initial migrations.
