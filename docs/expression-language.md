@@ -1,0 +1,3 @@
+Status: Draft v0.1 | Based on: `product.md` v0.2, `user-stories.md` v0.2, `roadmap.md` v0.1, `glossary.md` v0.1, `adr/004-expression-engine.md`, `workflow-spec.md` v0.1, `node-spec.md` v0.1 | Owner: [TBD] | Last reviewed: 2026-12-04
+
+expression-language.md defines the exact syntax, context namespaces, type rules, allowed functions, sandboxing limits, and error diagnostics for {{ ... }} templates in malga-flow (US-B3, FR-6). Both static validation (editor autocomplete and save-time spec checks) and runtime evaluation (Temporal activities) execute against this specification using Common Expression Language (CEL) (adr/004).
