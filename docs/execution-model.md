@@ -1,0 +1,3 @@
+Status: Draft v0.1 | Based on: `product.md` v0.2, `user-stories.md` v0.2, `roadmap.md` v0.1, `glossary.md` v0.1, `adr/001–adr/004`, `workflow-spec.md` v0.1, `node-spec.md` v0.1, `node-catalog.md` v0.1 | Owner: [TBD] | Last reviewed: 2026-12-04
+
+execution-model.md defines how malga-flow executes a pinned workflow_version as a durable Run using Temporal (adr/001) and PostgreSQL (adr/002). It specifies state machines for run and node_execution, DAG scheduling and parallelism, retries and error routing, durable suspend/resume (control.approval, logic.wait), idempotency keys, crash recovery, replay, and cancellation.
