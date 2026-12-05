@@ -1,0 +1,3 @@
+Status: Draft v0.1 | Based on: `product.md` v0.2, `user-stories.md` v0.2, `roadmap.md` v0.1, `glossary.md` v0.1, `adr/001–adr/004`, `workflow-spec.md` v0.1, `node-spec.md` v0.1, `execution-model.md` v0.1, `data-model.md` v0.1 | Owner: [TBD] | Last reviewed: 2026-12-04
+
+api-spec.md defines the HTTP/REST, webhook ingress, and Server-Sent Events (SSE) / WebSocket streaming contract for malga-flow (FastAPI control & query plane) prior to building the frontend (M3) or completing the engine (M1). All resource names and identifiers align with glossary.md (workflow, workflow_version, trigger, node, run, node_execution, agent, crew, credential_ref, and approval_request) and data-model.md (tenant_id scoping and RLS).
