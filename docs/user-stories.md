@@ -1,4 +1,4 @@
-Status: Draft v0.2 | Based on: `product.md` v0.2 | Owner: [TBD] | Last reviewed: [date]
+Status: Draft v0.2 | Based on: `product.md` v0.2 | Owner: [TBD] | Last reviewed: 2026-12-04
 All FR numbers refer to `product.md` v0.2 (FR-1 to FR-44) and were checked against it.
 Each story links to the functional requirements (FR) it satisfies, a priority (P0 must have for MVP, P1 should have) and a target milestone (M0 to M6, see product.md section 16).
 
@@ -517,7 +517,7 @@ Hierarchical and parallel crews, built-in RAG ingestion, long-term agent memory,
 
 ## Open items
 
-1. Assign an owner and a review date (the header fields are still [TBD]).
+1. Assign an owner (the header owner field is still [TBD]) and set a review cadence.
 2. Confirm the two MVP use cases so their journeys become formal e2e acceptance tests.
 3. Confirm the approval expiry default (`reject`) with real approvers.
 4. Add stories for third-party node and tool authoring once the integration guide exists.

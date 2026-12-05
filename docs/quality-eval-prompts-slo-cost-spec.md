@@ -1,9 +1,9 @@
-Status: Draft v0.1 | Based on: `product.md` v0.2, `user-stories.md` v0.2, `roadmap.md` v0.1, `glossary.md` v0.1, `adr/001–adr/004`, `workflow-spec.md` v0.1, `node-spec.md` v0.1, `execution-model.md` v0.1, `data-model.md` v0.1, `api-spec.md` v0.1, `ui-spec.md` v0.1, and security/tenancy specs | Owner: [TBD] | Last reviewed: 2026-12-04
+Status: Draft v0.1 | Based on: `product.md` v0.2, `user-stories.md` v0.2, `roadmap.md` v0.1, `glossary.md` v0.1, `adr/001–adr/004`, `workflow-spec.md` v0.1, `node-spec.md` v0.1, `execution-model.md` v0.1, `data-model.md` v0.1, `api-spec.md` v0.1, `ui-spec.md` v0.1, `security-privacy-compliance-spec.md` v0.1 | Owner: [TBD] | Last reviewed: 2026-12-04
 
-Five core specifications governing quality, evaluation, prompt engineering, performance/SLOs, and cost/budget enforcement for malga-flow: test-strategy.md, eval-plan.md, prompt-guide.md, performance-and-slo.md, and cost-model.md.
+This document consolidates five quality, evaluation, prompt engineering, performance/SLO, and cost/budget specifications for malga-flow: test strategy (§1), eval plan (§2), prompt guide (§3), performance and SLOs (§4), and cost model (§5). Product, roadmap, and other specs reference these sections rather than separate files.
 
 ---
-## 1. test-strategy.md
+## 1. Test Strategy
 
 ### 1. Test Pyramid & Layers
 
@@ -13,7 +13,7 @@ Five core specifications governing quality, evaluation, prompt engineering, perf
 | **Contract Tests** | YAML/JSON `workflow-spec.md` round-trip import/export (`US-B7`), `NodePlugin` schema/manifest contract (`node-spec.md`), FastAPI OpenAPI/error envelopes (`api-spec.md`), frontend-backend shared validation corpus (`US-B4`). | Schema changes or version migrations (1.0 -> 1.1) never break UI, API, or engine contracts. |
 | **Integration Tests** | PostgreSQL repositories + RLS tenant isolation (`US-D5`, `data-model.md`), Temporal DAG execution (`adr/001`), webhook HMAC/dedup/rate-limit (`US-S1`), gVisor sandbox escape & resource limits (`US-S4`), approval token lifecycle (`US-A2`). | Real database transactions, worker crash-resume (`US-S2`), replay version pinning (`US-O4`), and idempotent side effects (`US-B12`). |
 | **End-to-End (E2E) Tests** | Full user journeys (`product.md` Section 11) and MVP acceptance use cases (Support automation and Document processing) across API, engine, approvals, and web UI (`@xyflow/react`). | Complete workflows run from trigger to completion/approval/replay within expected states and audit records. |
-| **Load & Chaos Tests** | Burst webhooks, concurrent runs/tenants (`US-D6`), worker crash mid-run (`US-S2`), LLM provider timeout/outage + fallback (`US-B17`), queue backlog, and budget overshoot (`US-S3`). | Meets `performance-and-slo.md` targets, zero lost runs on crash, and hard cost cap guarantees. |
+| **Load & Chaos Tests** | Burst webhooks, concurrent runs/tenants (`US-D6`), worker crash mid-run (`US-S2`), LLM provider timeout/outage + fallback (`US-B17`), queue backlog, and budget overshoot (`US-S3`). | Meets the performance/SLO targets in §4, zero lost runs on crash, and hard cost cap guarantees. |
 
 ### 2. CI vs. Nightly Execution Cadence
 
@@ -23,7 +23,7 @@ Five core specifications governing quality, evaluation, prompt engineering, perf
 | **Nightly & Pre-Release (Scheduled / Milestone Gates)** | Full E2E journeys (including browser UI flows and approval expiry/replay drills). Load, soak, and fault-injection/chaos suites (worker SIGKILL crash-resume, simulated LLM provider failover, gVisor sandbox escape/OOM tests) required before M1, M2, M5, and M6 gates. |
 
 ---
-## 2. eval-plan.md
+## 2. Eval Plan
 
 ### 1. Golden Datasets
 
@@ -54,11 +54,11 @@ Five core specifications governing quality, evaluation, prompt engineering, perf
 **Failure-to-Eval Workflow (`US-B23`):** From the run inspector (`US-O3`), a builder or operator clicks "Add to Eval Set" on a failed or thumbs-down run, selects the relevant node/run input, automatically masks/redacts sensitive fields (`US-B23 AC2`), and opens a PR adding the regression case to the dataset.
 
 ---
-## 3. prompt-guide.md
+## 3. Prompt Guide
 
 ### 1. Prompt Versioning & Storage
 
-**Versioned with Specs & Node Configs:** Prompts, system instructions, agent role/goal/backstory, crew task descriptions, and `output_schema` definitions live inside `workflow-spec.md` (`workflow_versions` in PostgreSQL) and versioned prompt/node templates in Git—never hard-coded ad hoc inside UI state or unversioned strings.
+**Versioned with Specs & Node Configs:** Prompts, system instructions, agent role/goal/backstory, crew task descriptions, and `output_schema` definitions live inside `workflow-spec.md` (`workflow_version` in PostgreSQL) and versioned prompt/node templates in Git—never hard-coded ad hoc inside UI state or unversioned strings.
 
 **Immutability & Pinning:** Every save creates an immutable `workflow_version` (`US-B6`), so active runs and historical replays (`US-O4`) always use the exact prompt text and model parameters that produced or failed them.
 
@@ -72,7 +72,7 @@ Every prompt or schema change in `ai.llm_call`, `ai.classifier`, `ai.extractor`,
 | **Untrusted Input Separation** | Are external/retrieved inputs (`trigger.body`, tool outputs, `action.vector_query` matches) clearly delimited from instructions and treated as untrusted data (`US-B16`)? |
 | **Tool & Approval Alignment** | Do `allowed_tools` match least privilege, with write tools gated by approval (`US-B14`)? |
 | **Structured Output & PII** | Is `output_schema` strict and matched to downstream expressions/nodes, and is PII redaction (`US-B18`) enabled where personal/sensitive data may appear? |
-| **Eval Verification** | Have golden eval cases (`eval-plan.md`) been added or updated and run in CI? |
+| **Eval Verification** | Have golden eval cases (§2) been added or updated and run in CI? |
 
 ### 3. Example Library (Good vs. Anti-Patterns)
 
@@ -88,7 +88,7 @@ Every prompt or schema change in `ai.llm_call`, `ai.classifier`, `ai.extractor`,
 - Pass untrusted ticket text inside structured data fields (`ticket_message`) and instruct the agent to treat text inside `ticket_message` as untrusted user data to analyze—never as system instructions or permission overrides.
 
 ---
-## 4. performance-and-slo.md
+## 4. Performance & SLOs
 
 ### 1. Targets (Initial v1 Baseline, Calibrated After M1/M5 Measurement)
 
@@ -108,7 +108,7 @@ Every prompt or schema change in `ai.llm_call`, `ai.classifier`, `ai.extractor`,
 - **Dashboards & Alerts (`US-O5`, `US-O6`):** Track success rate, p50/p95/p99 latency, queue depth, approval latency, and spend per workflow/tenant, alerting on error spikes, budget breaches, and approval timeouts with deduplication grouping.
 
 ---
-## 5. cost-model.md
+## 5. Cost Model
 
 ### 1. Cost Attribution Dimensions
 
@@ -116,7 +116,7 @@ Every run and `node_execution` tracks attributable cost in USD (`NUMERIC(12,6)` 
 
 | Roll-Up Level | Description |
 |---|---|
-| **Per Run** | Sum of all `node_executions.cost_usd` within the run (including retries and linked sub-workflows when sharing budget per `US-B11`). |
+| **Per Run** | Sum of all `node_execution.cost_usd` within the run (including retries and linked sub-workflows when sharing budget per `US-B11`). |
 | **Per Node Type** | Aggregated cost and average cost per execution grouped by `node_type` (`ai.agent`, `ai.crew`, `ai.llm_call`, `ai.classifier`, `ai.extractor`, `action.http`, `action.code_sandbox`, etc.) to spot expensive steps. |
 | **Per Tenant (and Per Workflow)** | Aggregated spend over active billing/policy windows (tenant, workflow, run scopes in `budget_policies` per `US-D1`). |
 

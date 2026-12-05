@@ -1,4 +1,4 @@
-Status: Draft v0.1 | Based on: `product.md` v0.2 and `user-stories.md` v0.2 | Owner: [TBD] | Last reviewed: [date]
+Status: Draft v0.1 | Based on: `product.md` v0.2 and `user-stories.md` v0.2 | Owner: [TBD] | Last reviewed: 2026-12-04
 Timing is in **weeks from project start (Week 0)**. No calendar dates yet because the launch date and team size are [TBD]. Estimates are planning placeholders; recalibrate them at the end of M1.
 
 ---
@@ -24,7 +24,7 @@ M0 Foundations → M1 Engine → M2 Agents ────────────�
 | Assumption | Value | Status |
 |---|---|---|
 | Team | 4 engineers (2 backend, 1 frontend, 1 full-stack), plus part-time design and security review | [TBD] |
-| Durable execution | Adopt an existing engine (Temporal or Inngest) | Recommended; confirm in ADR-001 |
+| Durable execution | Temporal (ADR-001, accepted) | Decided |
 | Tenancy at launch | Single-tenant, designed for multi-tenant | [TBD] |
 | MVP use cases | Support automation and document processing | [TBD] |
 | Model access | One internal LLM gateway; at least one primary and one fallback provider approved | [TBD] |
@@ -50,13 +50,13 @@ Story IDs refer to `user-stories.md`; FR IDs to `product.md`.
 
 | Deliverable | Notes |
 |---|---|
-| ADR-001: durable execution engine | Blocks M1 |
+| ADR-001: Temporal durable-execution engine | Accepted; unblocks M1 |
 | Decisions closed: tenancy, MVP use cases, providers, sandbox approach (ADR) | See product.md section 17 |
-| `workflow-spec.md`, `node-spec.md`, `execution-model.md`, `expression-language.md` | The central contracts |
+| `workflow-spec.md`, `node-spec.md`, `execution-model.md`, `expression-language.md`, `data-model.md`, `api-spec.md` | The central contracts |
 | Workflow spec schema with validation, YAML/JSON import and export | US-B7 (FR-7) |
 | Immutable workflow versions in the data model | US-B6 (first part) |
 | Repo, CI skeleton, linting, type checks, `.env.example`, walking skeleton deployed to staging | A push reaches staging automatically |
-| `threat-model.md` first draft, `eval-plan.md` first draft | Cheap now, costly to retrofit |
+| Threat model and eval plan first drafts | `security-privacy-compliance-spec.md` §1 and `quality-eval-prompts-slo-cost-spec.md` §2; cheap now, costly to retrofit |
 
 **Exit criteria**
 - ADR-001 accepted.
@@ -175,9 +175,9 @@ The frontend track starts around Week 8, once the spec is stable and the engine 
 
 | Scope | Notes |
 |---|---|
-| Runbook, on-call rotation, severity levels, post-incident template | `runbook.md`, `on-call.md` |
+| Runbook, on-call rotation, severity levels, post-incident template | Operations docs to be created in M6 |
 | Feature flags and gradual rollout (small cohort, then wider) | |
-| Rollback rehearsal and backup restore test | `deployment.md`, `disaster-recovery.md` |
+| Rollback rehearsal and backup restore test | Deployment and disaster-recovery docs to be created in M6 |
 | Dashboards and alerts live; SLOs monitored | |
 | User docs: getting started, user guide, agent-building guide | |
 
@@ -257,7 +257,7 @@ If the schedule slips, cut in this order. Safety and correctness items are never
 
 | Risk | Milestones affected | Mitigation |
 |---|---|---|
-| ADR-001 decision slips | M0, then everything | Timebox the decision; run a one-week spike on the leading option |
+| Remaining M0 decisions (tenancy, MVP use cases, providers) slip | M0, then everything | Timebox each decision; run a one-week spike on the leading option |
 | Chosen durable engine fits worse than expected | M1 | Gate G1; keep the node interface independent of the engine |
 | Editor work starts before the spec settles | M3 | Start with mock data; freeze the node schema format early |
 | Agent quality below target | M2 | Gate G2; adjust prompts and tools, tighten scope, keep evals honest |
@@ -270,7 +270,7 @@ If the schedule slips, cut in this order. Safety and correctness items are never
 
 1. Assign an owner and a start date, so Week 0 becomes a calendar date.
 2. Confirm team size; the schedule above assumes four engineers.
-3. Close ADR-001 and the other M0 decisions (tenancy, MVP use cases, providers).
+3. Confirm the remaining M0 decisions (tenancy, MVP use cases, providers); ADR-001 is accepted.
 4. Decide the launch cohort and rollout plan for M6.
 5. Agree who performs the security review and when.
 6. Recalibrate every estimate at the end of M1, when real velocity is known.

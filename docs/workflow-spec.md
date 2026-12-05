@@ -8,6 +8,8 @@ workflow-spec.md defines the canonical YAML/JSON schema, versioning rules, and m
 
 A workflow document is serialized as canonical YAML or JSON (spec_version: "1.0"). All identifiers use glossary.md terms (workflow, workflow_version, trigger, node, agent, crew, credential via credential_ref, and approval via approval_request).
 
+Webhook `trigger.config.path` is tenant-relative (for example `/support-ticket`); the public ingress is `/webhooks/{tenant_slug}{path}` (api-spec.md §4.2).
+
 ### Top-Level Schema
 
 | Field | Type | Required | Description |
@@ -53,7 +55,7 @@ trigger:
   id: "trg_webhook_1"
   type: "webhook"
   config:
-    path: "/webhooks/support-ticket"
+    path: "/support-ticket"
     method: "POST"
     auth:
       mode: "hmac_sha256"
@@ -205,6 +207,16 @@ edges:
 **ai.agent:** Must declare role, goal, model, max_steps (positive integer), max_cost_usd (positive number), max_tokens_per_call, allowed_tools (each with explicit permission: "read_only" \| "write" and requires_approval: boolean), and output_schema (JSON Schema object). Any write tool requires requires_approval: true unless explicitly overridden by an admin policy (US-B14).
 
 **ai.crew (v1 Sequential):** Must declare process: "sequential", agents (list of agent definitions), tasks (ordered list mapping each task to an agent_id, expected_output_schema, and upstream context bindings), and shared max_steps and max_cost_usd caps across the crew (US-B15). Hierarchical and parallel crew processes are rejected by the v1 validator (spec_version: "1.0").
+
+### Approval Expiry & Escalation
+
+`control.approval.config.on_timeout` must be one of:
+
+- `reject` (default): routes to the `rejected`/`timed_out` path and notifies.
+- `fail_run`: fails the run with `APPROVAL_REJECTED_OR_TIMED_OUT`.
+- `escalate`: reassigns the request to `escalation_approvers` (roles, users, or groups), records outcome `escalated`, and starts a new expiry window.
+
+`escalation_approvers` is required when `on_timeout: "escalate"`. An approval never auto-approves on timeout (FR-28, US-B20).
 
 ### Edges & Graph Invariants
 

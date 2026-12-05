@@ -31,7 +31,7 @@ System architecture for malga-flow before scaffolding the repository skeleton. I
 +-------------------------------------------------------------------------+
 |                  Durable Execution & Worker Plane                       |
 |  +-------------------------------------------------------------------+  |
-|  | Durable Execution Engine (Temporal / Inngest or PG + Queue)       |  |
+|  | Durable Execution Engine (Temporal, ADR-001)                      |  |
 |  | - Pin workflow_version  - Parallel branches & loops  - Timers     |  |
 |  | - Crash-resume state    - Suspend/resume on approval_request      |  |
 |  +----------------+-------------------------+----------------------+  |
@@ -65,7 +65,7 @@ System architecture for malga-flow before scaffolding the repository skeleton. I
 | **Control & Query API (FastAPI)** | Auth, RBAC & Tenant Context Middleware (JWT/OIDC, RLS ctx) | Validates auth/RBAC or webhook signature/replay window, checks tenant/workflow concurrency and budget limits, resolves the target workflow_version, creates immutable workflow_version records, verifies and deduplicates incoming webhooks (HMAC signature + delivery ID replay window), serves run history and traces, records approval_request decisions, writes immutable audit_log entries. |
 | | Workflow Spec & Validator Service | Validates workflow-spec.md documents, creates immutable workflow_version records, YAML/JSON import/export with schema validation. |
 | | Run Control & Replay API | Run lifecycle: init, schedule, resume, cancel, replay from failed node, pin to workflow_version. |
-| **Durable Execution & Worker Plane** | Durable Execution Engine (Temporal / Inngest or PG + Queue) | Owns run state transitions, retries with backoff, timers/approvals, sub-workflow nesting limits (default 3), cycle detection at crash-resume, so workers can die mid-run without losing completed node_execution results. |
+| **Durable Execution & Worker Plane** | Durable Execution Engine (Temporal, ADR-001) | Owns run state transitions, retries with backoff, timers/approvals, sub-workflow nesting limits (default 3), cycle detection at crash-resume, so workers can die mid-run without losing completed node_execution results. |
 | | Deterministic & AI Workers | Evaluate expressions (`{{ node.field }}`), enforce per-node timeouts and idempotency keys for side effects, execute agent and sequential crew loops within step and cost caps, emit per-step traces, respect budget enforcement (FR-43 pre-flight/post-call). |
 | | Sandboxed Code / Tool Workers | Execute untrusted code nodes or restricted tools under strict CPU, memory, wall-clock, filesystem, and network isolation. Default-deny network egress; explicit allowlists. |
 | **Internal LLM Gateway** | Centralize model routing, primary-to-fallback failover, max_tokens enforcement, pre-flight and post-call cost accounting, PII redaction hook before provider calls. | |
@@ -139,10 +139,10 @@ System architecture for malga-flow before scaffolding the repository skeleton. I
 
 | Trade-Off | Options | Recommendation / Risk |
 |---|---|---|
-| **Managed/Adopted Durable Engine vs. Custom Queue Table** | Adopt Temporal/Inngest vs. custom PG + queue + idempotency keys | **Adopt** an existing engine reduces M1–M4 risk around timers, crash recovery, and human approval suspension. If PG + queue is chosen, idempotency keys and lease/heartbeat recovery must be proven in M1's crash test. |
+| **Managed/Adopted Durable Engine vs. Custom Queue Table** | Temporal (accepted, ADR-001) vs. Inngest vs. custom PG + queue | **Adopt Temporal:** it provides state, timers, crash recovery, and human-approval suspension natively. Inngest and the custom PG + queue were evaluated and rejected in ADR-001. |
 | **Schema-First Spec vs. UI-First Development** | workflow-spec.md as single source of truth vs. UI-driven spec | **Schema-first**: Validating both UI canvas mutations and YAML/JSON imports against one schema prevents drift between visual editing, Git/CI checks, and engine execution. |
 | **Multi-Tenant Schema Readiness vs. Single-Tenant Launch Speed** | Add tenant_id/RLS now vs. add later | **Add from day one**: Minor schema discipline now avoids a painful data migration in US-D5 (tenant isolation). The v1 launch can be single-tenant while keeping multi-tenant path open. |
-| **Sandbox Isolation Level vs. Developer Experience** | gVisor/Firecracker containers vs. lighter cgroup limits | Tighter isolation (Firecracker) reduces credential / tenant leakage risk but adds startup latency. v1 can start with container-level isolation and upgrade before enabling write-tool gates. |
+| **Sandbox Isolation Level vs. Developer Experience** | gVisor/Firecracker containers vs. lighter cgroup limits | **gVisor (runsc)** is the proposed target (ADR-003) for code nodes and untrusted/write tools. Lighter container-level isolation is not acceptable once code nodes or write tools are exposed; ADR-003 must be confirmed in M0. |
 | **LLM Gateway Centralization vs. Provider Flexibility** | Single gateway with fallback vs. per-node provider selection | Centralized gateway simplifies budget enforcement (FR-43), PII redaction, and fallback routing. Per-node provider selection adds flexibility but complicates cost tracking. v1 uses single gateway with fallback. |
 
 ---
@@ -151,6 +151,6 @@ System architecture for malga-flow before scaffolding the repository skeleton. I
 
 - Initial architecture draft aligning with glossary.md core terms.
 - All component boundaries, data flows, and deployment zones reference the canonical terminology from glossary.md.
-- Stack choices (React + React Flow, FastAPI, PostgreSQL, Temporal/Inngest) documented for repository scaffolding.
-- Trade-offs captured as pre-ADR items; ADR-001 (durable execution) will formalize the engine decision.
+- Stack choices (React + React Flow, FastAPI, PostgreSQL, Temporal, LLM Gateway) documented for repository scaffolding.
+- Trade-offs captured as pre-ADR items; ADR-001 (durable execution) is accepted with Temporal, and ADR-003 (sandbox) remains proposed pending M0 confirmation.
 - Multi-tenant schema readiness (tenant_id + RLS) baked in from day one per product.md §13 constraint.

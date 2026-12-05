@@ -165,6 +165,12 @@ Designed so an Approver can review context and decide in seconds from either the
 - Never allows duplicate submission
 - Link redeem endpoint (`POST /api/v1/approvals/tokens/redeem`) validates token and identity before accepting decision
 
+### Escalation
+
+- When the request is configured with `on_timeout: escalate`, the inbox reassigns it to the configured `escalation_approvers` and shows an **Escalated** badge with the new expiry window
+- The previous approver's view becomes read-only; only the escalation target may decide
+- The escalation is recorded in the audit trail and visible in the run timeline (`FR-28`, `US-B20`)
+
 ---
 
 ## 5. Empty States & Error States
@@ -206,7 +212,7 @@ Every view handles missing data and API/engine errors explicitly rather than sho
 | Single-node test runner | product.md FR-5; node-spec.md Section 5; US-B5 |
 | Live run view (SSE) | product.md FR-35; execution-model.md; US-B21 |
 | Run history filter & replay | product.md FR-33, FR-36; user-stories.md US-O4; execution-model.md |
-| Approvals inbox & decision detail | product.md FR-27–FR-32; user-stories.md US-A1–US-A4; adr/001 |
+| Approvals inbox & decision detail | product.md FR-27–FR-32; user-stories.md US-A1–US-A4; execution-model.md; api-spec.md Section 6 |
 | Empty/error states | product.md Section 10 (non-goals); success metrics |
 | WCAG 2.1 AA compliance | general accessibility requirement throughout |
 

@@ -1,4 +1,4 @@
-Status: Draft v0.2 | Owner: [TBD] | Last reviewed: [date]
+Status: Draft v0.2 | Owner: [TBD] | Last reviewed: 2026-12-04
 CLI: `malga` | Repo: `malga-flow`
 Items marked **[TBD]** need your decision. Defaults are suggested so you can start.
 v0.2 applies the v0.1 review: contradictions resolved, v1 scope reduced, approval, budget, webhook and sub-workflow behavior specified (see section 19).
@@ -43,7 +43,7 @@ malga-flow is a platform for building, running and operating **automated workflo
 - No hierarchical or parallel crew processes in v1 (sequential only).
 - No long-term agent memory across runs.
 - No mobile app. Responsive web only.
-- Multi-region active-active deployment.
+- No multi-region active-active deployment.
 
 ## 5. Target users and personas
 
@@ -82,11 +82,11 @@ malga-flow is a platform for building, running and operating **automated workflo
 | Area | Included |
 |---|---|
 | **Triggers** | Webhook (signed, deduplicated), manual, schedule (cron), chat |
-| **Nodes: actions** | HTTP request, database query, email, Slack, sandboxed code |
-| **Nodes: logic** | If/else, switch, merge, for-each loop, wait, sub-workflow |
-| **Nodes: AI** | LLM call (structured output), classifier/extractor, vector query (reads an existing index), **agent**, **crew (sequential)** |
+| **Nodes: actions** | HTTP request, database query, email, Slack, sandboxed code, sub-workflow, vector query (reads an existing index) |
+| **Nodes: logic** | If/else, switch, merge, for-each loop, wait |
+| **Nodes: AI** | LLM call (structured output), classifier/extractor, **agent**, **crew (sequential)** |
 | **Nodes: control** | Human approval, error handler |
-| **Engine** | Durable run state, retries with backoff, parallel branches, suspend/resume, cancellation, idempotency keys. **Recommended: adopt an existing durable-execution engine** (see section 15). |
+| **Engine** | Durable run state, retries with backoff, parallel branches, suspend/resume, cancellation, idempotency keys. **Adopt Temporal (ADR-001, accepted).** |
 | **Spec** | Versioned workflow spec; YAML/JSON import and export |
 | **Editor** | Canvas, node palette, schema-driven inspector, run a single node with sample data, live run view |
 | **Runs** | History, per-node input/output/logs, cost and latency, replay from failed node |
@@ -272,10 +272,10 @@ Priority: **P0** must have for MVP, **P1** should have, **P2** later.
 
 | Decision | Options | Status |
 |---|---|---|
-| Durable execution | Custom (queue + state table) vs Temporal or Inngest | **Recommended: adopt.** It provides state, timers and retries, which cuts M1 to M4 effort. Confirm in ADR-001; this blocks M1. |
+| Durable execution | Custom (queue + state table) vs Temporal or Inngest | **Accepted: Temporal (ADR-001).** It provides state, timers and retries, which cuts M1 to M4 effort; Inngest and a custom PG queue were evaluated and rejected in ADR-001. |
 | Visual editor | ReactFlow (build the UI) vs embed an existing tool | Suggested: ReactFlow |
 | Workflow core | Build the engine vs embed n8n and add agent/crew nodes | [TBD]: depends on whether workflows are the product |
-| Sandbox | Containers vs gVisor/Firecracker | [TBD], record as an ADR |
+| Sandbox | Containers vs gVisor/Firecracker | gVisor (ADR-003, proposed; confirm in M0) |
 
 ## 16. Release plan
 
@@ -293,7 +293,7 @@ Priority: **P0** must have for MVP, **P1** should have, **P2** later.
 
 1. Single-tenant or multi-tenant at launch?
 2. Which 1 or 2 use cases define the MVP?
-3. Confirm adopting a durable-execution engine (Temporal or Inngest) rather than building one (ADR-001).
+3. **Resolved:** adopt Temporal as the durable-execution engine (ADR-001); no longer open.
 4. Confirm deferring hierarchical crews and built-in RAG ingestion past v1.
 5. Which LLM providers and compliance constraints apply?
 6. Cloud-hosted only, or also self-hosted?
@@ -302,13 +302,13 @@ Priority: **P0** must have for MVP, **P1** should have, **P2** later.
 
 ## 18. Related documents
 
-`workflow-spec.md` · `node-spec.md` · `execution-model.md` · `architecture.md` · `adr/001-durable-execution.md` · `threat-model.md` · `eval-plan.md` · `api-spec.md` · `ui-spec.md`
+`workflow-spec.md` · `node-spec.md` · `execution-model.md` · `architecture.md` · `adr/001-durable-execution-engine.md` · `security-privacy-compliance-spec.md` (§1 threat model) · `quality-eval-prompts-slo-cost-spec.md` (§2 eval plan) · `data-model.md` · `expression-language.md` · `api-spec.md` · `ui-spec.md`
 
 ## 19. Revision notes (v0.1 to v0.2)
 
 - **Renamed** to malga-flow.
 - **Contradictions resolved:** YAML/JSON import and export is P0 in v1 (the template library stays post-v1); long-term agent memory is post-v1 (per-run state is covered by durable execution); the primary persona is committed to technical builders.
 - **v1 scope reduced:** crews are sequential only; RAG ingestion is out (a vector query node reads an existing index).
-- **Build versus adopt:** adopting a durable-execution engine is now the recommended default and blocks M1.
+- **Build versus adopt:** Temporal is accepted as the durable-execution engine (ADR-001); Inngest and a custom PG + queue were rejected.
 - **Specified:** approval expiry, payload edits and link authentication; the typing model and for-each aggregation; budget behavior mid-call; webhook signatures, dedupe and rate limits; sub-workflow budget inheritance, depth limit and cycle detection; a PII redaction requirement (P1).
 - **Requirement IDs renumbered** (FR-1 to FR-44).

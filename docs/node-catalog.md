@@ -225,7 +225,7 @@ Logic nodes control branching, fan-out/fan-in, bounded iteration, and durable de
 
 ## 5. AI Nodes (ai.*)
 
-All AI nodes route through the LLM Gateway (adr/001 architecture), enforce max_tokens and cost/step budgets (US-S3), support model fallback (US-B17), and validate outputs against schemas (US-B13, US-B20).
+All AI nodes route through the LLM Gateway (architecture.md), enforce max_tokens and cost/step budgets (US-S3), support model fallback (US-B17), and validate outputs against schemas (US-B13, US-B20).
 
 ### ai.llm_call
 
@@ -296,7 +296,7 @@ Control nodes govern human-in-the-loop checkpoints and error recovery branches.
 | **Purpose** | Suspends a run durably until an approver approves, edits permitted fields, or rejects—or until expiry (US-B19, US-B20, US-A1–US-A4). |
 | **Inputs** | { payload, context }. |
 | **Output Ports** | approved, rejected, timed_out (optional). |
-| **Config Highlights** | condition (optional CEL), approvers (users, roles, groups), context_fields, editable_fields, timeout_sec, on_timeout (`"reject"` / `"fail_run"`). |
+| **Config Highlights** | condition (optional CEL), approvers (users, roles, groups), context_fields, editable_fields, timeout_sec, on_timeout (`"reject"` / `"fail_run"` / `"escalate"`), escalation_approvers (required for `escalate`). |
 | **Side Effects & Failure Modes** | none (unless configured with a downstream action node). Failures: downstream recovery step failure. |
 
 ### control.error_handler
@@ -305,6 +305,7 @@ Control nodes govern human-in-the-loop checkpoints and error recovery branches.
 |---|---|
 | **Milestone** | M1 |
 | **Purpose** | Captures structured error metadata from a failed upstream node or branch to log, notify, or recover (US-B12). |
+| **Inputs** | { error, failed_node_id, input, attempt } |
 | **Output Port** | out. |
 | **Config Highlights** | include_raw_input (bool, redacts secrets), notify_channel (optional). |
 | **Side Effects & Failure Modes** | none (unless configured with a downstream action node). Failures: downstream recovery step failure. |

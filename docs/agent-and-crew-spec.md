@@ -14,17 +14,17 @@ An ai.agent node is a bounded reasoning step inside a run (glossary.md). Unlike 
 |---|---|---|---|
 | `role` | string | Yes v1 (P0) | Concise persona/specialty defining what the agent does (e.g., "Order Support Investigator"). |
 | `goal` | string | Yes v1 (P0) | Specific objective the agent must complete to produce a valid output. |
-| `backstory` | string | No v1 (P0) | Optional domain instructions or style guidance; never overrides safety or tool permission policies. |
+| `backstory` | string | No (optional, P0) | Optional domain instructions or style guidance; never overrides safety or tool permission policies. |
 | `model` | string | Yes v1 (P0) | Primary model identifier routed through the internal LLM Gateway. |
-| `fallback_model` | string | No v1 (P0) | Backup model used after primary retries/timeout fail (US-B17). |
+| `fallback_model` | string | No (optional, P0) | Backup model used after primary retries/timeout fail (US-B17). |
 | `max_steps` | integer | Yes v1 (P0) | Maximum reasoning/tool iterations (>= 1). Reaching this cap stops the loop cleanly. |
 | `max_cost_usd` | number | Yes v1 (P0) | Hard per-node spend cap in USD (> 0), subject to run/workflow/tenant limits (US-S3). |
 | `max_tokens_per_call` | integer | Yes v1 (P0) | Output token cap (max_tokens) passed on every model call for bounded worst-case cost math (US-S3). |
-| `timeout_sec` | integer | No v1 (P0) | Wall-clock limit for the entire agent node execution (execution-model.md). |
+| `timeout_sec` | integer | No (optional, P0) | Wall-clock limit for the entire agent node execution (execution-model.md). |
 | `allowed_tools` | array\<ToolRef\> | Yes v1 (P0) | Explicit allowlist of tools the agent may invoke (minItems: 0). |
 | `output_schema` | object | Yes v1 (P0) | JSON Schema validated against the agent's final response before emitting on port out. |
-| `pii_redaction` | object | No v1 (P1, M5) | Pattern-based redaction rules (email, phone, card_number, etc.) applied before LLM calls (US-B18). |
-| `memory` | object | No v1 per-run (P1); cross-run post-v1 | Scoped working/short-term state per run; cross-run workflow memory is deferred to v1.3 (roadmap.md). |
+| `pii_redaction` | object | No (optional, P1, M5) | Pattern-based redaction rules (email, phone, card_number, etc.) applied before LLM calls (US-B18). |
+| `memory` | object | No (optional); per-run working state is P0 via durable run state, cross-run is post-v1 | Scoped working/short-term state per run; cross-run workflow memory is deferred to v1.3 (roadmap.md). |
 
 ### Agent Loop & Tool Execution Rules
 
@@ -120,7 +120,7 @@ Raw credentials and unredacted secrets are strictly excluded.
 | Memory Layer | Scope | v1 (1.0) Support | Storage & Lifecycle |
 |---|---|---|---|
 | **In-Step / Scratchpad Context** | Single ai.agent or ai.crew execution | Yes (P0, M2) | Held within the active node_execution / Temporal activity state; discarded when the node finishes (persisted only in trace/output). |
-| **Run-Scoped Working State** | Single run across nodes | Yes (P1, M2) | Passed via explicit node outputs and {{ node.output.* }} expressions; immutable per completed node_execution for crash recovery and replay (US-S2, US-O4). |
+| **Run-Scoped Working State** | Single run across nodes | Yes (P0, M2) | Passed via explicit node outputs and {{ node.output.* }} expressions; immutable per completed node_execution for crash recovery and replay (US-S2, US-O4). |
 | **Cross-Run Workflow Memory** | Across multiple runs of a workflow | Post-v1 (v1.3) Deferred to v1.3 (roadmap.md Section 7). When introduced, must be explicitly scoped by tenant_id and workflow_id, inspectable, and TTL/retention-controlled. |
 
 ---
@@ -134,7 +134,7 @@ Raw credentials and unredacted secrets are strictly excluded.
 - Delegation rules distinguish v1 (no dynamic peer delegation) from post-v1 (hierarchical with guardrails: designated managers, allowed_workers, max_delegation_depth default 2).
 - Layered limits (US-D1, US-S3) ensure per-call, per-node, per-workflow, and tenant/platform caps; pre-flight/check post-call accounting (US-S3) implements FR-43's bounded overshoot guarantee.
 - Full traceability (US-O3, US-B17) records prompt (after PII redaction), model selected, tool name/arguments/results, token counts, cost, latency; raw credentials and unredacted secrets excluded.
-- Memory model boundaries (in-step/scratchpad, run-scoped, cross-run deferred to v1.3) match product.md non-goals and roadmap.md v1.3 timeline.
+- Memory model boundaries (in-step/scratchpad, run-scoped working state as P0 per FR-25/US-B31, cross-run deferred to v1.3) match product.md non-goals and roadmap.md v1.3 timeline.
 
 ---
 

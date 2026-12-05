@@ -1,4 +1,4 @@
-Status: Draft v0.1 | Based on: product.md v0.2, user-stories.md v0.2 | Owner: [TBD] | Last reviewed: [date]
+Status: Draft v0.1 | Based on: product.md v0.2, user-stories.md v0.2 | Owner: [TBD] | Last reviewed: 2026-12-04
 Canonical domain terms for malga-flow. All specifications (workflow-spec.md, node-spec.md, execution-model.md, api-spec.md), UI labels, and codebase identifiers must use these exact terms and boundaries to prevent naming drift.
 
 ---
