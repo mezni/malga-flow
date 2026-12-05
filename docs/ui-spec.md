@@ -1,0 +1,3 @@
+Status: Draft v0.1 | Based on: `product.md` v0.2, `user-stories.md` v0.2, `roadmap.md` v0.1, `glossary.md` v0.1, `adr/001–adr/004`, `workflow-spec.md` v0.1, `node-spec.md` v0.1, `execution-model.md` v0.1, `data-model.md` v0.1, `api-spec.md` v0.1 | Owner: [TBD] | Last reviewed: 2026-12-04
+
+ui-spec.md defines the frontend architecture, layout, inspector behavior, live run view, approvals inbox, empty/error states, and wireframes for malga-flow (React, Vite, Tailwind, shadcn, @xyflow/react) before starting editor work (M3). All labels and identifiers follow glossary.md (workflow, workflow_version, trigger, node, run, node_execution, agent, crew, credential_ref, and approval_request) and meet WCAG 2.1 AA accessibility requirements.
